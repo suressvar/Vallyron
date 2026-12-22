@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { footer } from "@/content/navigation";
 import { Action } from "./Structure";
+import { WordmarkReveal } from "./WordmarkReveal";
 import s from "./Footer.module.css";
 export function Footer() {
   return (
@@ -23,9 +24,7 @@ export function Footer() {
             <Action variant="text" />
           </div>
         </nav>
-        <div className={s.large} aria-hidden="true">
-          Vallyron
-        </div>
+        <WordmarkReveal />
         <div className={s.bottom}>
           <span>© 2026 Vallyron Technologies</span>
           <span>Coimbatore, India · IST</span>

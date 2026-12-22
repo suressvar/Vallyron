@@ -582,7 +582,7 @@ test("client projects is the only public portfolio destination", async ({
       page.getByRole("link", { name: /^(See|Explore) Our Work$/ }),
     ).toHaveCount(0);
   }
-  await page.goto("/");
+  await page.goto("/company/stories");
   await page
     .getByRole("link", { name: "Read the Case Study", exact: true })
     .click();
@@ -607,8 +607,23 @@ test("homepage follows the requested seven-section order", async ({ page }) => {
     "faq",
     "cta",
   ]);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const heights = await page
+      .locator("main > section")
+      .evaluateAll((sections) =>
+        sections.map((section) => section.getBoundingClientRect().height),
+      );
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(844);
+  }
   await expect(page.locator("#our-journey")).toContainText("Our Journey");
-  await expect(page.locator("#our-journey dt")).toHaveCount(3);
+  await expect(page.locator("#our-journey dt")).toHaveCount(0);
+  await expect(
+    page.locator("#our-journey").getByRole("list", { name: "Client logos" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Client logos" }).getByRole("listitem"),
+  ).toHaveCount(7);
   await expect(page.getByText("Featured Work", { exact: true })).toHaveCount(0);
   await expect(
     page.locator("#cta").getByRole("link", { name: "Let's Build" }),

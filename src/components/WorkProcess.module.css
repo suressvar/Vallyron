@@ -1,7 +1,7 @@
 .process {
   display: grid;
   gap: var(--s2);
-  padding-block: var(--block);
+  padding-block: var(--section-inset);
   border-top: 1px solid var(--rule);
 }
 

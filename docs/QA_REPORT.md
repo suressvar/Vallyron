@@ -268,3 +268,15 @@ The eight published questions use a centred, numbered accordion with Lora for th
 The four colour editions are saved as `company-color.webp`, `products-color.webp`, `services-color.webp` and `solutions-color.webp` in `src/assets/navigation/`. The homepage carousel and desktop dropdowns share the same 960 × 640 WebP files. The monochrome source files are retained. All four colour assets decoded in both desktop placements, and the first carousel asset was also verified at 390 px.
 
 The built-in ImageGen edits retained the original framing, daylight and subject arrangement, with realistic material colours and restrained warm-neutral grading. The workshop uses indigo, pale oak and natural skin tones. The enclosure uses terracotta aluminium with steel and brass. The circuit board uses a green solder mask with copper-gold contacts. The modular electronics use clear cases with green boards and copper coils. These remain decorative concept images pending launch approval.
+
+### Responsive section spacing
+
+Adjacent content sections share one responsive spacing value. Each section contributes half the gap, and the closing invitation uses the same spacing outside its border. Computed spacing was checked on the homepage, Software Engineering and Contact at 390 and 1440 px. Existing launch approvals still apply.
+
+Main content sections and route introductions now have a minimum height of one viewport. Shorter content is vertically centred, and longer content can extend beyond the viewport. The carousel retains its own scroll travel within its section. The homepage regression checks minimum section height at desktop and mobile widths.
+
+### Our Journey client logos
+
+Our Journey displays the seven supplied marks in colour, with a pause control and a static layout for reduced motion. The names shown with the artwork follow the supplied marks, including ICC Industry and Dev Farms. Confirm those spellings against the existing project listings and confirm logo usage for production launch. [Reflexlabs layout reference](https://www.reflexlabs.ai/)
+
+The logo strip now displays grayscale marks by default and restores the supplied colours on hover or press. White image backgrounds blend into the Porcelain canvas in both states. The supplied artwork files retain their original colours and backgrounds.

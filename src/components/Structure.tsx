@@ -52,11 +52,13 @@ export function Section({
   label,
   title,
   children,
+  after,
 }: {
   id?: string;
   label: string;
   title?: string;
   children: React.ReactNode;
+  after?: React.ReactNode;
 }) {
   return (
     <section id={id} className={styles.section}>
@@ -69,6 +71,7 @@ export function Section({
         {title && <h2>{title}</h2>}
         {children}
       </div>
+      {after && <div className={styles.sectionAfter}>{after}</div>}
     </section>
   );
 }

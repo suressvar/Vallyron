@@ -1,8 +1,9 @@
 import Image from "next/image";
-import { Action, Closing, Rows, Section } from "@/components/Structure";
+import { Action, Closing } from "@/components/Structure";
+import { JourneyLogos } from "@/components/JourneyLogos";
 import { ServiceCarousel } from "@/components/ServiceCarousel";
 import { WorkProcess } from "@/components/WorkProcess";
-import { faqs, steps, capabilities, journey } from "@/content/home";
+import { faqs, steps, capabilities } from "@/content/home";
 import { about, clientProjects } from "@/content/navigation";
 import { pageMeta } from "@/config/site";
 import styles from "./Home.module.css";
@@ -89,13 +90,16 @@ export default function Home() {
           ))}
         </ServiceCarousel>
       </section>
-      <Section
+      <section
         id="our-journey"
-        label="Our Journey"
-        title="It started with stock and billing."
+        aria-labelledby="our-journey-heading"
+        className={styles.journey}
       >
-        <Rows items={journey} />
-      </Section>
+        <h2 id="our-journey-heading" className={styles.label}>
+          Our Journey
+        </h2>
+        <JourneyLogos />
+      </section>
       <WorkProcess steps={steps} />
       <section id="faq" aria-labelledby="faq-heading" className={styles.faq}>
         <h2 id="faq-heading">Frequently Asked Questions</h2>

@@ -55,8 +55,10 @@
   text-decoration-thickness: 2px;
 }
 .intro {
-  padding-block: var(--block);
+  padding-block: var(--block) var(--section-inset);
+  min-block-size: 100svh;
   display: grid;
+  align-content: center;
   gap: var(--s4);
   justify-items: start;
 }
@@ -96,13 +98,17 @@
   display: grid;
   gap: var(--s4);
   border-top: 1px solid var(--rule);
-  padding-block: var(--block);
+  padding-block: var(--section-inset);
 }
 .content {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--s3);
+  min-width: 0;
+}
+.sectionAfter {
+  grid-column: 1 / -1;
   min-width: 0;
 }
 .content h2,
@@ -144,7 +150,7 @@
   border: 1px solid var(--rule);
   border-inline-start: 3px solid var(--accent);
   padding: clamp(1.5rem, 4vw, 4rem);
-  margin-bottom: var(--block);
+  margin-block: var(--section-inset);
 }
 .closing p {
   margin-top: var(--s3);
