@@ -1,0 +1,31 @@
+/* Coolors Exported Palette - https://coolors.co/d97757-e8e6dc-f0eee6-141413-faf9f5 */
+
+- CSV
+
+d97757,e8e6dc,f0eee6,141413,faf9f5
+
+- With #
+
+#d97757, #e8e6dc, #f0eee6, #141413, #faf9f5
+
+- Array
+
+["d97757","e8e6dc","f0eee6","141413","faf9f5"]
+
+- Object
+
+{"Burnt Peach":"d97757","Soft Linen":"e8e6dc","Soft Linen 2":"f0eee6","Onyx":"141413","Porcelain":"faf9f5"}
+
+- Extended Array
+
+[{"name":"Burnt Peach","hex":"d97757","rgb":[217,119,87],"cmyk":[0,45,60,15],"hsb":[15,60,85],"hsl":[15,63,60],"lab":[60,35,34]},{"name":"Soft Linen","hex":"e8e6dc","rgb":[232,230,220],"cmyk":[0,1,5,9],"hsb":[50,5,91],"hsl":[50,21,89],"lab":[91,-1,5]},{"name":"Soft Linen","hex":"f0eee6","rgb":[240,238,230],"cmyk":[0,1,4,6],"hsb":[48,4,94],"hsl":[48,25,92],"lab":[94,-1,4]},{"name":"Onyx","hex":"141413","rgb":[20,20,19],"cmyk":[0,0,5,92],"hsb":[60,5,8],"hsl":[60,3,8],"lab":[6,0,1]},{"name":"Porcelain","hex":"faf9f5","rgb":[250,249,245],"cmyk":[0,0,2,2],"hsb":[48,2,98],"hsl":[48,33,97],"lab":[98,0,2]}]
+
+- XML
+
+<palette>
+  <color name="Burnt Peach" hex="d97757" r="217" g="119" b="87" />
+  <color name="Soft Linen" hex="e8e6dc" r="232" g="230" b="220" />
+  <color name="Soft Linen" hex="f0eee6" r="240" g="238" b="230" />
+  <color name="Onyx" hex="141413" r="20" g="20" b="19" />
+  <color name="Porcelain" hex="faf9f5" r="250" g="249" b="245" />
+</palette>

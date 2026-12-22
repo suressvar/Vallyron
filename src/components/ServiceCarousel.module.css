@@ -1,0 +1,124 @@
+.carousel {
+  min-width: 0;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  top: 1rem;
+}
+
+.heading {
+  display: grid;
+  gap: var(--s2);
+}
+
+.carousel[data-scroll-driven="true"]::after {
+  display: block;
+  height: var(--scroll-distance);
+  content: "";
+}
+
+.carousel[data-scroll-driven="true"] .frame {
+  position: sticky;
+}
+
+.track {
+  --card-gap: clamp(0.75rem, 1.8vw, 1.5rem);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: var(--card-gap);
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+
+.track[data-enhanced="true"] {
+  scrollbar-width: none;
+}
+
+.track > li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.controls,
+.positions,
+.arrows {
+  display: flex;
+  align-items: center;
+}
+
+.controls {
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.positions,
+.arrows {
+  gap: var(--s1);
+}
+
+.positions {
+  flex: 0 1 18rem;
+}
+
+.positions button {
+  flex: 1;
+  min-width: 1.5rem;
+  height: 2.75rem;
+  padding: 0;
+}
+
+.positions button::after {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--control);
+  content: "";
+}
+
+.positions button[aria-current]::after,
+.positions button:hover::after {
+  height: 5px;
+  background: var(--ink);
+}
+
+.positions button[aria-current]::after {
+  background: color-mix(in srgb, var(--accent), var(--ink) 15%);
+}
+
+.arrows button {
+  border: 1px solid var(--ink);
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.arrows button:hover:not([aria-disabled="true"]) {
+  background: var(--hover);
+}
+
+.arrows button[aria-disabled="true"] {
+  color: var(--control);
+  border-color: var(--rule);
+  cursor: default;
+}
+
+@media (min-width: 44rem) {
+  .track {
+    grid-auto-columns: calc((100% - var(--card-gap)) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+}

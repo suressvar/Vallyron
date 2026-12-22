@@ -1,0 +1,12 @@
+Color/
+fonts/
+Logo and word mark/
+Content.md
+package-lock.json
+next-env.d.ts
+.next/
+test-results/
+playwright-report/
+.qa/
+.next-local/
+.submission-state/

@@ -1,0 +1,12 @@
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+.env*
+!.env.example
+*.log
+.qa/
+.next-local/
+.submission-state/
