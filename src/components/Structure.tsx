@@ -1,3 +1,10 @@
+/*
+ * From Uiverse.io by Javierrocadev - https://uiverse.io/Javierrocadev/fuzzy-rabbit-3
+ * MIT License, Copyright (c) Javierrocadev (Javier Roca)
+ *
+ * Adapted for Vallyron Technologies' primary Let's Build (solid) Action link
+ * with content layered cleanly above the animated glow orbs.
+ */
 import Link from "next/link";
 import { contact } from "@/content/navigation";
 import styles from "./Structure.module.css";
@@ -13,7 +20,7 @@ export function Action({
 }) {
   return (
     <Link className={styles[variant]} href={href}>
-      {children}
+      <span className={styles.actionText}>{children}</span>
       <svg
         aria-hidden="true"
         width="20"

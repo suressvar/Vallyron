@@ -1,3 +1,12 @@
+/*
+ * From Uiverse.io by Javierrocadev - https://uiverse.io/Javierrocadev/fuzzy-rabbit-3
+ * MIT License, Copyright (c) Javierrocadev (Javier Roca)
+ *
+ * Adapted from Tailwind utilities to CSS Modules for Vallyron Technologies'
+ * primary Let's Build (.solid) button, using Onyx (#141413), Porcelain
+ * (#FAF9F5), and Burnt Peach (#D97757) tokens while preserving the 500ms
+ * ambient glowing-orb sweep, border illumination, and underline hover motion.
+ */
 .solid,
 .outline,
 .text {
@@ -20,17 +29,103 @@
   max-width: 100%;
   width: fit-content;
 }
+.actionText {
+  position: relative;
+  z-index: 2;
+}
 .solid svg,
 .outline svg,
 .text svg {
   flex: none;
+  position: relative;
+  z-index: 2;
+  transition: transform 500ms ease;
 }
 .solid {
-  background: var(--accent);
-  color: var(--ink);
+  position: relative;
+  overflow: hidden;
+  min-width: 11.75rem;
+  min-height: 3.5rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(250, 249, 245, 0.22);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: var(--bold);
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transform-origin: left center;
+  transition:
+    color 500ms ease,
+    border-color 500ms ease,
+    text-decoration-color 500ms ease,
+    text-underline-offset 500ms ease,
+    text-decoration-thickness 500ms ease;
 }
-.solid:hover {
-  background: var(--accent-hover);
+.solid::before,
+.solid::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(16px);
+  pointer-events: none;
+  z-index: 1;
+  transition: all 500ms ease;
+}
+.solid::before {
+  width: 3rem;
+  height: 3rem;
+  right: 0.25rem;
+  top: 0.25rem;
+  background: #b95335;
+  opacity: 0.72;
+}
+.solid::after {
+  width: 5rem;
+  height: 5rem;
+  right: 2rem;
+  top: 0.75rem;
+  background: #f0b096;
+  opacity: 0.42;
+}
+.solid:hover,
+.solid:focus-visible {
+  border-color: #f0b096;
+  color: #f6d5c6;
+  text-decoration-color: #f6d5c6;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.solid:hover::before,
+.solid:focus-visible::before {
+  right: 3rem;
+  top: calc(100% - 1rem);
+  filter: blur(14px);
+  box-shadow: 20px 20px 20px 30px rgba(217, 119, 87, 0.62);
+  opacity: 0.9;
+}
+.solid:hover::after,
+.solid:focus-visible::after {
+  right: -2rem;
+  opacity: 0.65;
+}
+.solid:hover svg,
+.solid:focus-visible svg {
+  transform: translateX(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .solid,
+  .solid::before,
+  .solid::after,
+  .solid svg {
+    transition: none;
+  }
+  .solid:hover svg,
+  .solid:focus-visible svg {
+    transform: none;
+  }
 }
 .outline {
   background: var(--paper);

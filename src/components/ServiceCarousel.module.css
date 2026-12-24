@@ -100,7 +100,7 @@
   .track {
     --card-w: clamp(27rem, 48vw, 39rem);
     --card-gap: clamp(1.5rem, 3vw, 3rem);
-    padding: 2.25rem calc((100% - var(--card-w)) / 2) 3.5rem;
+    padding: 1.5rem calc((100% - var(--card-w)) / 2) 2.5rem;
   }
 }
 

@@ -17,14 +17,85 @@
   min-height: 4.5rem;
   justify-content: space-between;
 }
+/* Invisible layout placeholder matching the fixed brand's exact initial slot */
+.brandSpacer {
+  visibility: hidden;
+  pointer-events: none;
+  font-size: clamp(1.05rem, 2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+/* Fixed brand stays visible in top-left while the rest of the header scrolls away,
+   visibly morphing Vallyron Technologies -> VR in plain sight like Anthropic */
 .brand {
+  --morph: 0;
+  --p1: 0;
+  --p2: 0;
+  position: fixed;
+  top: 14px;
+  left: max(var(--pad), (100% - var(--container)) / 2);
+  z-index: calc(var(--navigation) + 1);
   text-decoration: none;
   font-size: clamp(1.05rem, 2vw, 1.55rem);
   font-weight: 700;
   letter-spacing: -0.055em;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   min-height: 44px;
+  white-space: nowrap;
+  border-radius: 0.4rem;
+}
+.brand:hover .brandMark {
+  opacity: calc(var(--p2) * 0.72);
+}
+.brand:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+.brandFull {
+  display: inline-flex;
+  align-items: baseline;
+  opacity: calc(1 - var(--p2));
+  filter: blur(calc(var(--p2) * 2px));
+  transform: scale(calc(1 + var(--p2) * 0.04));
+  transform-origin: left center;
+  will-change: opacity, filter, transform;
+}
+.charV,
+.charR {
+  display: inline-block;
+  flex: none;
+}
+.collapse {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  opacity: calc(1 - var(--p1) * 1.15);
+  filter: blur(calc(var(--p1) * 1.5px));
+  will-change: width, opacity, filter;
+}
+.charR {
+  /* Subtle vertical lift & scale as r glides beside V toward the VR mark */
+  transform: translate3d(0, calc(var(--p1) * -0.5px), 0);
+  will-change: transform;
+}
+.brandMark {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 1.45rem;
+  width: auto;
+  opacity: var(--p2);
+  filter: blur(calc((1 - var(--p2)) * 2.5px));
+  transform: translate3d(0, -50%, 0) scale(calc(0.9 + var(--p2) * 0.1));
+  transform-origin: left center;
+  will-change: transform, opacity, filter;
+  pointer-events: none;
 }
 .toggle,
 .nav > a,
@@ -85,6 +156,15 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     min-height: 5.25rem;
     align-items: stretch;
+  }
+  .brand {
+    top: 20px;
+  }
+  .brandSpacer {
+    justify-self: start;
+  }
+  .brandMark {
+    height: 1.75rem;
   }
   .brand {
     justify-self: start;
@@ -165,5 +245,10 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brandMark {
+    transition: none;
   }
 }

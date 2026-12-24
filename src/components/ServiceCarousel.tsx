@@ -130,7 +130,7 @@ export function ServiceCarousel({
       const stops = step ? Math.round(width / step) : 0;
       const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
       const viewport = window.innerHeight;
-      const fits = sticky.offsetHeight + 2 * top <= viewport;
+      const fits = sticky.offsetHeight + top + 16 <= viewport;
       const travel =
         !reducedMotion.matches && fits && stops > 0
           ? Math.round(stops * Math.min(viewport * 0.56, 520))
