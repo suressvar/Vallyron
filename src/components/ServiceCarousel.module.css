@@ -5,13 +5,15 @@
 .frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s2);
-  top: 1rem;
+  gap: clamp(0.75rem, 1.8vw, 1.35rem);
+  top: clamp(1rem, 3vh, 2.25rem);
 }
 
 .heading {
   display: grid;
   gap: var(--s2);
+  text-align: center;
+  justify-items: center;
 }
 
 .carousel[data-scroll-driven="true"]::after {
@@ -25,100 +27,105 @@
 }
 
 .track {
-  --card-gap: clamp(0.75rem, 1.8vw, 1.5rem);
+  --card-w: min(88%, 24rem);
+  --card-gap: clamp(1rem, 2.5vw, 2.25rem);
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 100%;
+  grid-auto-columns: var(--card-w);
   gap: var(--card-gap);
-  padding: 0;
+  /* Symmetric horizontal inset keeps active card dead-center in viewport;
+     generous vertical clearance ensures popup lift & shadow never clip */
+  padding: 2rem calc((100% - var(--card-w)) / 2) 3rem;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-}
-
-.track[data-enhanced="true"] {
   scrollbar-width: none;
+  perspective: 1500px;
 }
 
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Disable snap fighting while vertically scroll-driven for buttery gliding */
+.carousel[data-scroll-driven="true"] .track {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.track:focus-visible {
+  outline: var(--focus);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
+
+/* Center-focused 3D popup card driven directly by smoothed JS lerp vars */
 .track > li {
+  --depth: 1;
+  --dir: 0;
   min-width: 0;
-  scroll-snap-align: start;
+  scroll-snap-align: center;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  transform-origin: center center;
+  transform: translate3d(0, calc((1 - var(--depth)) * 26px - 10px), 0)
+    scale(calc(0.875 + var(--depth) * 0.16)) rotateY(calc(var(--dir) * -7.5deg));
+  opacity: calc(0.88 + var(--depth) * 0.12);
+  box-shadow: 0 calc(8px + var(--depth) * 28px)
+    calc(18px + var(--depth) * 48px) -22px
+    rgba(20, 20, 19, calc(0.06 + var(--depth) * 0.22));
+  border-color: color-mix(
+    in srgb,
+    var(--accent) calc(var(--depth) * 48%),
+    var(--rule)
+  );
+  position: relative;
+  z-index: 1;
+  will-change: transform, opacity;
 }
 
-.controls,
-.positions,
-.arrows {
-  display: flex;
-  align-items: center;
+.track > li[data-focused="true"] {
+  z-index: 3;
 }
 
-.controls {
-  justify-content: space-between;
-  gap: var(--s2);
-}
-
-.positions,
-.arrows {
-  gap: var(--s1);
-}
-
-.positions {
-  flex: 0 1 18rem;
-}
-
-.positions button {
-  flex: 1;
-  min-width: 1.5rem;
-  height: 2.75rem;
-  padding: 0;
-}
-
-.positions button::after {
-  display: block;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--control);
-  content: "";
-}
-
-.positions button[aria-current]::after,
-.positions button:hover::after {
-  height: 5px;
-  background: var(--ink);
-}
-
-.positions button[aria-current]::after {
-  background: color-mix(in srgb, var(--accent), var(--ink) 15%);
-}
-
-.arrows button {
-  border: 1px solid var(--ink);
-  width: 2.75rem;
-  height: 2.75rem;
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
-.arrows button:hover:not([aria-disabled="true"]) {
-  background: var(--hover);
-}
-
-.arrows button[aria-disabled="true"] {
-  color: var(--control);
-  border-color: var(--rule);
-  cursor: default;
+/* Subtle photo zoom clipped strictly within the image frame */
+.track > li img {
+  clip-path: inset(0);
+  transform: scale(calc(1 + var(--depth) * 0.04));
+  will-change: transform;
 }
 
 @media (min-width: 44rem) {
   .track {
-    grid-auto-columns: calc((100% - var(--card-gap)) / 2);
+    --card-w: clamp(27rem, 48vw, 39rem);
+    --card-gap: clamp(1.5rem, 3vw, 3rem);
+    padding: 2.25rem calc((100% - var(--card-w)) / 2) 3.5rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .carousel[data-scroll-driven="true"] .frame {
+    position: static;
+  }
+
   .track {
-    scroll-behavior: auto;
+    padding: 1rem 0 1.5rem;
+    grid-auto-columns: 100%;
+    scroll-snap-type: x mandatory;
+  }
+
+  .track > li,
+  .track > li img {
+    transform: none;
+    opacity: 1;
+    box-shadow: none;
+    border-color: var(--rule);
+  }
+}
+
+@media (min-width: 44rem) and (prefers-reduced-motion: reduce) {
+  .track {
+    grid-auto-columns: calc((100% - var(--card-gap)) / 2);
   }
 }

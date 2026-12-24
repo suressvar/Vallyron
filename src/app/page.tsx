@@ -16,13 +16,8 @@ export default function Home() {
         <p className={styles.label}>Driven by Vision. Powered by Innovation.</p>
         <h1 id="hero-heading">Where Digital Minds Meet Physical Craft.</h1>
         <p>
-          We build bespoke IT solutions, hardware and embedded systems,
-          alongside purpose-built products engineered to address real-world
-          challenges.
-        </p>
-        <p>
-          At Vallyron Technologies, we are dedicated to shaping the future of
-          connected intelligence.
+          Bespoke software, hardware and embedded systems for connected
+          intelligence.
         </p>
         <div className="actions">
           <Action />

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./ServiceCarousel.module.css";
 
 function cardStep(track: HTMLUListElement) {
   const [first, second] = track.children;
+  if (!first || !second) return 0;
   return (
     second.getBoundingClientRect().left - first.getBoundingClientRect().left
   );
@@ -21,7 +22,6 @@ export function ServiceCarousel({
   const frame = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const pin = useRef({ top: 0, travel: 0, width: 0, stops: 0 });
-  const [{ current, last }, setPosition] = useState({ current: 0, last: 0 });
 
   useEffect(() => {
     const root = carousel.current;
@@ -30,76 +30,122 @@ export function ServiceCarousel({
     if (!root || !sticky || !list) return;
 
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    let previousStop = -1;
-    let previousBoundary = false;
-    let drivenLeft = list.scrollLeft;
+    const items = Array.from(list.children) as HTMLElement[];
+
+    // Smoothed per-card state for silky damped 3D popup motion
+    const currentDepth: number[] = items.map((_, i) => (i === 0 ? 1 : 0));
+    const currentDir: number[] = items.map((_, i) => (i === 0 ? 0 : 1));
+    let targetLeft = list.scrollLeft;
+    let currentLeft = list.scrollLeft;
+    let raf = 0;
+
+    const applyCardVars = () => {
+      items.forEach((item, i) => {
+        item.style.setProperty("--depth", currentDepth[i].toFixed(4));
+        item.style.setProperty("--dir", currentDir[i].toFixed(4));
+        item.dataset.focused = String(currentDepth[i] > 0.72);
+      });
+    };
+
+    const tick = () => {
+      raf = 0;
+      if (reducedMotion.matches) {
+        items.forEach((_, i) => {
+          currentDepth[i] = 1;
+          currentDir[i] = 0;
+        });
+        applyCardVars();
+        return;
+      }
+
+      const { travel } = pin.current;
+      let moving = false;
+
+      // Smoothly lerp horizontal track when scroll-driven
+      if (travel > 0) {
+        const diffLeft = targetLeft - currentLeft;
+        if (Math.abs(diffLeft) > 0.35) {
+          currentLeft += diffLeft * 0.14;
+          list.scrollLeft = currentLeft;
+          moving = true;
+        } else if (Math.abs(diffLeft) > 0) {
+          currentLeft = targetLeft;
+          list.scrollLeft = currentLeft;
+        }
+      } else {
+        currentLeft = list.scrollLeft;
+      }
+
+      // Compute exact center-based proximity for each card
+      const center = list.scrollLeft + list.clientWidth / 2;
+      const step = cardStep(list) || list.clientWidth || 1;
+
+      items.forEach((item, i) => {
+        const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+        const delta = (itemCenter - center) / step;
+        const dist = Math.abs(delta);
+        // Bell-curve falloff so the centered card pops boldly forward
+        const raw = Math.max(0, 1 - dist * 0.92);
+        const targetD = raw * raw * (3 - 2 * raw); // smoothstep easing
+        const targetDir = Math.max(-1, Math.min(1, delta));
+
+        const dGap = targetD - currentDepth[i];
+        const dirGap = targetDir - currentDir[i];
+
+        if (Math.abs(dGap) > 0.002) {
+          currentDepth[i] += dGap * 0.18;
+          moving = true;
+        } else {
+          currentDepth[i] = targetD;
+        }
+
+        if (Math.abs(dirGap) > 0.002) {
+          currentDir[i] += dirGap * 0.18;
+          moving = true;
+        } else {
+          currentDir[i] = targetDir;
+        }
+      });
+
+      applyCardVars();
+      if (moving) raf = window.requestAnimationFrame(tick);
+    };
+
+    const wake = () => {
+      if (!raf) raf = window.requestAnimationFrame(tick);
+    };
 
     const followPage = () => {
-      const { top, travel, width, stops } = pin.current;
+      const { top, travel, width } = pin.current;
       if (!travel) return;
       const offset = top - root.getBoundingClientRect().top;
-      const next = Math.min(
-        stops,
-        Math.max(0, Math.round((offset / travel) * stops)),
-      );
-      const boundary = offset <= 0 || offset >= travel;
-      if (next === previousStop && boundary === previousBoundary) return;
-
-      previousStop = next;
-      previousBoundary = boundary;
-      drivenLeft = (next / stops) * width;
-      list.scrollTo({
-        left: drivenLeft,
-        behavior: boundary ? "instant" : "smooth",
-      });
-    };
-
-    const readPosition = () => {
-      const step = cardStep(list);
-      if (!step) return;
-      const last = Math.round((list.scrollWidth - list.clientWidth) / step);
-      const current = Math.min(
-        last,
-        Math.max(0, Math.round(list.scrollLeft / step)),
-      );
-      setPosition((position) =>
-        position.current === current && position.last === last
-          ? position
-          : { current, last },
-      );
-    };
-
-    const settleTrack = () => {
-      const { top, travel, width } = pin.current;
-      if (!travel || Math.abs(list.scrollLeft - drivenLeft) <= 1) return;
-
-      const offset = top - root.getBoundingClientRect().top;
-      if (offset < 0 || offset > travel) return;
-      drivenLeft = list.scrollLeft;
-      window.scrollBy({
-        top: (list.scrollLeft / width) * travel - offset,
-        behavior: "instant",
-      });
+      const progress = Math.max(0, Math.min(1, offset / travel));
+      targetLeft = progress * width;
+      wake();
     };
 
     const measure = () => {
-      const width = list.scrollWidth - list.clientWidth;
+      const width = Math.max(0, list.scrollWidth - list.clientWidth);
       const step = cardStep(list);
       const stops = step ? Math.round(width / step) : 0;
-      const top = Number.parseFloat(getComputedStyle(sticky).top);
+      const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
       const viewport = window.innerHeight;
       const fits = sticky.offsetHeight + 2 * top <= viewport;
       const travel =
         !reducedMotion.matches && fits && stops > 0
-          ? Math.round(stops * Math.min(viewport * 0.48, 440))
+          ? Math.round(stops * Math.min(viewport * 0.56, 520))
           : 0;
 
       pin.current = { top, travel, width, stops };
       root.dataset.scrollDriven = String(travel > 0);
       root.style.setProperty("--scroll-distance", `${travel}px`);
-      previousStop = -1;
+
       followPage();
-      readPosition();
+      if (travel > 0) {
+        currentLeft = targetLeft;
+        list.scrollLeft = currentLeft;
+      }
+      wake();
     };
 
     const observer = new ResizeObserver(measure);
@@ -107,35 +153,18 @@ export function ServiceCarousel({
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", followPage, { passive: true });
     reducedMotion.addEventListener("change", measure);
-    list.addEventListener("scroll", readPosition, { passive: true });
-    list.addEventListener("scrollend", settleTrack);
+    list.addEventListener("scroll", wake, { passive: true });
+    wake();
+
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", followPage);
       reducedMotion.removeEventListener("change", measure);
-      list.removeEventListener("scroll", readPosition);
-      list.removeEventListener("scrollend", settleTrack);
+      list.removeEventListener("scroll", wake);
+      if (raf) window.cancelAnimationFrame(raf);
     };
   }, []);
-
-  function goTo(index: number) {
-    const root = carousel.current;
-    const list = track.current;
-    const next = Math.min(last, Math.max(0, index));
-    if (!root || !list || next === current) return;
-
-    const { top, travel } = pin.current;
-    const offset = top - root.getBoundingClientRect().top;
-    if (travel && offset >= -1 && offset <= travel + 1) {
-      window.scrollBy({
-        top: (next / last) * travel - offset,
-        behavior: "smooth",
-      });
-    } else {
-      list.scrollTo({ left: next * cardStep(list) });
-    }
-  }
 
   return (
     <div ref={carousel} className={styles.carousel}>
@@ -147,10 +176,13 @@ export function ServiceCarousel({
           role="list"
           aria-label="Services"
           className={styles.track}
-          data-enhanced={last > 0}
           tabIndex={0}
           onKeyDown={(event) => {
+            const root = carousel.current;
+            const list = track.current;
             if (
+              !root ||
+              !list ||
               event.target !== event.currentTarget ||
               event.altKey ||
               event.ctrlKey ||
@@ -158,50 +190,31 @@ export function ServiceCarousel({
               event.shiftKey
             )
               return;
-            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-              event.preventDefault();
-              goTo(current + (event.key === "ArrowLeft" ? -1 : 1));
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            const step = cardStep(list);
+            if (!step) return;
+            const dir = event.key === "ArrowLeft" ? -1 : 1;
+            const { top, travel, width, stops } = pin.current;
+            if (travel && stops > 0) {
+              const offset = top - root.getBoundingClientRect().top;
+              const current = Math.round((offset / travel) * stops);
+              const next = Math.max(0, Math.min(stops, current + dir));
+              window.scrollBy({
+                top: (next / stops) * travel - offset,
+                behavior: "smooth",
+              });
+            } else {
+              const current = Math.round(list.scrollLeft / step);
+              list.scrollTo({
+                left: Math.max(0, Math.min(width, (current + dir) * step)),
+                behavior: "smooth",
+              });
             }
           }}
         >
           {children}
         </ul>
-        {last > 0 && (
-          <div className={styles.controls}>
-            <div className={styles.positions}>
-              {Array.from({ length: last + 1 }, (_, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  aria-label={`Go to position ${index + 1} of ${last + 1}`}
-                  aria-controls="service-cards"
-                  aria-current={current === index ? "true" : undefined}
-                  onClick={() => goTo(index)}
-                />
-              ))}
-            </div>
-            <div className={styles.arrows}>
-              <button
-                type="button"
-                aria-label="Previous service"
-                aria-controls="service-cards"
-                aria-disabled={current === 0}
-                onClick={() => goTo(current - 1)}
-              >
-                <span aria-hidden="true">←</span>
-              </button>
-              <button
-                type="button"
-                aria-label="Next service"
-                aria-controls="service-cards"
-                aria-disabled={current === last}
-                onClick={() => goTo(current + 1)}
-              >
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

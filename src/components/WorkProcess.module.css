@@ -1,3 +1,12 @@
+/*
+ * From Uiverse.io by joe-watson-sbf - https://uiverse.io/joe-watson-sbf/rude-shrimp-21
+ * MIT License, Copyright (c) joe-watson-sbf (Joseph Watzson)
+ *
+ * Adapted for Vallyron Technologies' How We Work section: smooth flex: 1 -> 4
+ * panel expansion and rotate(-90deg) -> rotate(0) title animation using the
+ * project's original palette, spacing, and content structure.
+ */
+
 .process {
   display: grid;
   gap: var(--s2);
@@ -19,59 +28,119 @@
 .steps {
   --step-pad: clamp(1rem, 3vw, 2.5rem);
   margin-top: var(--s2);
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--rule);
   border-radius: 0.9rem;
+  background: var(--paper);
+  overflow: hidden;
 }
 
 .step {
   min-width: 0;
-  border: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  transition:
+    flex 0.5s ease,
+    background-color 0.5s ease;
 }
 
 .step + .step {
   border-top: 1px solid var(--rule);
 }
 
-.step summary {
-  position: relative;
-  display: block;
-  min-height: 3.75rem;
-  padding: var(--s2) calc(var(--step-pad) + 2rem) var(--s2) var(--step-pad);
-}
-
-.step summary:focus-visible {
-  outline-offset: -4px;
-  border-radius: var(--radius);
-}
-
-.step summary::after {
-  position: absolute;
-  inset: 50% var(--step-pad) auto auto;
-  transform: translateY(-50%);
-  font-size: 1.25rem;
-}
-
-.step summary h3 {
+.trigger {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: var(--s1);
-  text-wrap: initial;
+  padding: var(--s2) var(--step-pad);
+  min-height: 3.75rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0;
+  transition:
+    padding 0.5s ease,
+    background-color 0.35s ease;
+}
+
+.trigger:hover {
+  background: var(--hover);
+}
+
+.step[data-active="true"] .trigger:hover {
+  background: transparent;
+}
+
+.trigger:focus-visible {
+  outline: var(--focus);
+  outline-offset: -4px;
 }
 
 .number {
+  flex: none;
   color: var(--muted);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
 
-.step[open] .title {
+.titleWrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.title {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: var(--lead);
+  font-weight: var(--medium);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  transition:
+    transform 0.5s ease,
+    font-size 0.5s ease,
+    letter-spacing 0.5s ease;
+}
+
+.step[data-active="true"] .title {
   font-size: clamp(1.5rem, 2.8vw, 2.6rem);
 }
 
+/* Smooth mobile vertical accordion via grid-template-rows */
+.panelWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s ease,
+    opacity 0.3s ease;
+}
+
+.step[data-active="true"] .panelWrap {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.5s ease,
+    opacity 0.38s ease 0.12s;
+}
+
 .panel {
-  padding: 0 var(--step-pad) var(--step-pad);
-  animation: reveal var(--duration) ease-out;
+  overflow: hidden;
+  min-height: 0;
+  padding: 0 var(--step-pad);
+  transition: padding-bottom 0.45s ease;
+}
+
+.step[data-active="true"] .panel {
+  padding-bottom: var(--step-pad);
 }
 
 .panel p {
@@ -114,20 +183,22 @@
   padding-bottom: 0;
 }
 
-@keyframes reveal {
-  from {
-    opacity: 0;
-  }
-}
-
+/* ---------- Desktop: Uiverse flex 1 -> 4 & rotate(-90deg) -> 0 ---------- */
 @media (min-width: 54rem) {
   .steps {
-    display: flex;
-    min-height: 25rem;
+    flex-direction: row;
+    min-height: 27rem;
+    align-items: stretch;
   }
 
   .step {
     flex: 1 1 0;
+    cursor: pointer;
+  }
+
+  .step[data-active="true"] {
+    flex: 4 1 0;
+    cursor: default;
   }
 
   .step + .step {
@@ -135,53 +206,115 @@
     border-inline-start: 1px solid var(--rule);
   }
 
-  .step:not([open]) summary {
-    height: 100%;
-    padding: var(--s3) var(--s1) var(--s5);
-  }
-
-  .step:not([open]) summary h3 {
+  /* Collapsed strip: centered vertical rotated title matching rude-shrimp-21 */
+  .step[data-active="false"] .trigger {
+    flex: 1 1 auto;
     height: 100%;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
+    align-items: center;
+    padding: var(--s3) 0.5rem var(--s3);
+    gap: 0;
   }
 
-  .step:not([open]) .title {
-    writing-mode: vertical-rl;
-    rotate: 180deg;
-    font-size: var(--small);
-    letter-spacing: 0;
+  .step[data-active="false"] .titleWrap {
+    flex: 1 1 auto;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
   }
 
-  .step:not([open]) summary::after {
-    inset: auto 0 var(--s2);
+  .step[data-active="false"] .title {
+    min-width: 14em;
     text-align: center;
-    transform: none;
+    white-space: nowrap;
+    font-size: var(--small);
+    letter-spacing: 0.04em;
+    transform: rotate(-90deg);
   }
 
-  .steps:has(.step[open]) .step:not([open]) {
-    flex: 0 0 clamp(3.5rem, 6vw, 5.5rem);
-  }
-
-  .step[open] summary {
-    padding-block: var(--s4) var(--s2);
-  }
-
-  .step[open] summary h3 {
+  /* Active expanded card: title smoothly unwinds to rotate(0) */
+  .step[data-active="true"] .trigger {
+    flex: 0 0 auto;
     flex-direction: column;
     align-items: flex-start;
+    padding: var(--s4) var(--step-pad) var(--s2);
+    gap: var(--s1);
+  }
+
+  .step[data-active="true"] .titleWrap {
+    flex: none;
+    justify-content: flex-start;
+  }
+
+  .step[data-active="true"] .title {
+    min-width: 0;
+    text-align: left;
+    white-space: nowrap;
+    letter-spacing: -0.025em;
+    transform: rotate(0deg);
+  }
+
+  /* Prevent content squashing during flex expansion */
+  .panelWrap {
+    position: relative;
+    display: block;
+    flex: 0 0 0;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s ease,
+      visibility 0s linear 0.2s;
+  }
+
+  .step[data-active="true"] .panelWrap {
+    flex: 1 1 auto;
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.38s ease 0.16s,
+      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+      visibility 0s linear 0s;
+  }
+
+  .panel {
+    width: 100%;
+    min-width: 24rem;
+    padding: 0 var(--step-pad) var(--step-pad);
+  }
+
+  .step[data-active="false"] .panel {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 24rem;
+    pointer-events: none;
   }
 
   .focus {
-    margin-top: var(--s5);
+    margin-top: var(--s4);
   }
 
   .focus ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     gap: var(--s2);
   }
 
   .focus li {
     padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .trigger,
+  .title,
+  .panelWrap,
+  .panel {
+    transition: none;
   }
 }
